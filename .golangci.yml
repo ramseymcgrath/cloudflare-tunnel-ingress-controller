@@ -1,0 +1,25 @@
+version: "2"
+linters:
+  enable:
+    - bodyclose
+    - errorlint
+    - gocritic
+    - misspell
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+  exclusions:
+    rules:
+      # Test helpers keep general signatures even when today's callers pass constants.
+      - path: _test\.go
+        linters:
+          - unparam
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/ramseymcgrath/cloudflare-tunnel-ingress-controller
