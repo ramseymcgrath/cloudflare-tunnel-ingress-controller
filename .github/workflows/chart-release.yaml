@@ -16,7 +16,7 @@ jobs:
     env:
       CHART: charts/cloudflare-tunnel-ingress-controller
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: azure/setup-helm@v5
         with:
           version: v4.3.3
