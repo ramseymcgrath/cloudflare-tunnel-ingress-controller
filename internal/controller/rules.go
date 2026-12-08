@@ -101,9 +101,14 @@ func buildRules(ingresses []*networkingv1.Ingress, services map[string]*corev1.S
 	}
 
 	// cloudflared uses the first matching rule, so put more specific rules first:
-	// group by host, then exact before prefix, then longer paths first.
+	// explicit hosts before wildcard hosts, then group by host, then exact
+	// before prefix, then longer paths first.
 	sort.SliceStable(desired, func(i, j int) bool {
 		a, b := desired[i], desired[j]
+		aWild, bWild := strings.HasPrefix(a.rule.Hostname, "*"), strings.HasPrefix(b.rule.Hostname, "*")
+		if aWild != bWild {
+			return bWild
+		}
 		if a.rule.Hostname != b.rule.Hostname {
 			return a.rule.Hostname < b.rule.Hostname
 		}

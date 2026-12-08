@@ -418,4 +418,14 @@ func TestTunnelDeletedOutOfBand(t *testing.T) {
 	})
 	expectHosts(t, newID, ns+".example.com")
 	expectRecords(t, newID, ns+".example.com")
+	eventually(t, "cloudflared pods rolled to the new tunnel", func() error {
+		d := &appsv1.Deployment{}
+		if err := k8sClient.Get(ctx, types.NamespacedName{Namespace: testNamespace, Name: deploymentName(cls)}, d); err != nil {
+			return err
+		}
+		if got := d.Spec.Template.Annotations[AnnotationTunnelID]; got != newID {
+			return fmt.Errorf("pod template tunnel ID = %q, want %q", got, newID)
+		}
+		return nil
+	})
 }

@@ -172,3 +172,21 @@ func TestResourceName(t *testing.T) {
 		t.Error("short names must not be changed")
 	}
 }
+
+func TestWildcardHostsComeAfterExplicitHosts(t *testing.T) {
+	services := map[string]*corev1.Service{"app/web": svc("app", "web", corev1.ServicePort{Name: "http", Port: 80})}
+	port := networkingv1.ServiceBackendPort{Number: 80}
+	ing := ingress("app", "web", nil,
+		host("*.example.com", path("/", networkingv1.PathTypePrefix, "web", port)),
+		host("app.example.com", path("/", networkingv1.PathTypePrefix, "web", port)),
+		host("zzz.example.com", path("/", networkingv1.PathTypePrefix, "web", port)),
+	)
+	rules, _, _ := buildRules([]*networkingv1.Ingress{ing}, services)
+	var got []string
+	for _, r := range rules {
+		got = append(got, r.Hostname)
+	}
+	if want := []string{"app.example.com", "zzz.example.com", "*.example.com"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("host order = %v, want %v", got, want)
+	}
+}

@@ -98,7 +98,7 @@ func (r *TunnelReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 	if err != nil {
 		return ctrl.Result{}, err
 	}
-	if err := r.ensureDeployment(ctx, class); err != nil {
+	if err := r.ensureDeployment(ctx, class, tunnelID); err != nil {
 		return ctrl.Result{}, err
 	}
 
@@ -289,10 +289,10 @@ func (r *TunnelReconciler) ensureTunnel(ctx context.Context, class *networkingv1
 	return tunnel.ID, nil
 }
 
-func (r *TunnelReconciler) ensureDeployment(ctx context.Context, class *networkingv1.IngressClass) error {
+func (r *TunnelReconciler) ensureDeployment(ctx context.Context, class *networkingv1.IngressClass, tunnelID string) error {
 	d := &appsv1.Deployment{ObjectMeta: metav1ObjectMeta(types.NamespacedName{Namespace: r.Namespace, Name: deploymentName(class.Name)})}
 	_, err := controllerutil.CreateOrUpdate(ctx, r.Client, d, func() error {
-		mutateDeployment(d, class.Name, r.CloudflaredImage, r.CloudflaredReplicas)
+		mutateDeployment(d, class.Name, tunnelID, r.CloudflaredImage, r.CloudflaredReplicas)
 		return controllerutil.SetControllerReference(class, d, r.Scheme())
 	})
 	if err != nil {

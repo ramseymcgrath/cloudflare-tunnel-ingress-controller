@@ -24,7 +24,7 @@ Cloudflare matches paths with regular expressions, so Kubernetes path types are 
 | `Prefix` or `ImplementationSpecific` | `/api` | `^/api(/.*)?$` |
 | `Exact` | `/healthz` | `^/healthz$` |
 
-Within a hostname, exact paths come first, then longer prefixes. If two Ingresses claim the same hostname and path, the older one wins and the newer one gets a `DuplicateRule` event. cloudflared runs with path normalization turned on, so encoded or dot-segment paths cannot get past path rules.
+Explicit hostnames come before wildcard hostnames such as `*.example.com`. Within a hostname, exact paths come first, then longer prefixes. If two Ingresses claim the same hostname and path, the older one wins and the newer one gets a `DuplicateRule` event. cloudflared runs with path normalization turned on, so encoded or dot-segment paths cannot get past path rules.
 
 ### Not supported
 

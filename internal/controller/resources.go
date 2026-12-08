@@ -14,6 +14,9 @@ import (
 )
 
 const (
+	// AnnotationTunnelID on the cloudflared pod template records the tunnel the pods run.
+	AnnotationTunnelID = AnnotationPrefix + "tunnel-id"
+
 	secretKeyToken    = "token"
 	secretKeyTunnelID = "tunnel-id"
 	metricsPort       = 2000
@@ -53,7 +56,9 @@ func commonLabels(class string) map[string]string {
 
 // mutateDeployment sets the desired state of the cloudflared Deployment while
 // keeping fields the API server defaults.
-func mutateDeployment(d *appsv1.Deployment, class, image string, replicas int32) {
+// The tunnel ID goes into the pod template so that a replaced tunnel, whose
+// token Secret keeps its name, rolls the pods onto the new token.
+func mutateDeployment(d *appsv1.Deployment, class, tunnelID, image string, replicas int32) {
 	if d.Labels == nil {
 		d.Labels = map[string]string{}
 	}
@@ -63,6 +68,10 @@ func mutateDeployment(d *appsv1.Deployment, class, image string, replicas int32)
 	d.Spec.Replicas = ptr.To(replicas)
 	d.Spec.Selector = &metav1.LabelSelector{MatchLabels: selectorLabels(class)}
 	d.Spec.Template.Labels = commonLabels(class)
+	if d.Spec.Template.Annotations == nil {
+		d.Spec.Template.Annotations = map[string]string{}
+	}
+	d.Spec.Template.Annotations[AnnotationTunnelID] = tunnelID
 
 	pod := &d.Spec.Template.Spec
 	pod.AutomountServiceAccountToken = ptr.To(false)
