@@ -55,7 +55,7 @@ github.com/ramseymcgrath/cloudflare-tunnel-ingress-controller
 {{- if .Values.cloudflare.existingSecret }}
 {{- .Values.cloudflare.existingSecret }}
 {{- else }}
-{{- printf "%s-api-token" (include "ctic.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- printf "%s-api-token" (include "ctic.fullname" . | trunc 53 | trimSuffix "-") }}
 {{- end }}
 {{- end }}
 
