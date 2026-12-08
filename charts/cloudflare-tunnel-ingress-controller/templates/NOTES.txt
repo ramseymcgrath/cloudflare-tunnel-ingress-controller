@@ -1,0 +1,17 @@
+{{ include "ctic.fullname" . }} is installed in namespace {{ .Release.Namespace }}.
+{{- if .Values.ingressClass.create }}
+
+Route an Ingress through Cloudflare by setting:
+
+  spec:
+    ingressClassName: {{ .Values.ingressClass.name }}
+{{- end }}
+
+The controller creates one Cloudflare Tunnel and one cloudflared Deployment per
+IngressClass, in namespace {{ .Release.Namespace }}, and manages DNS records for
+each Ingress host. Tunnels and DNS records are named after clusterName
+"{{ .Values.clusterName }}", which must be unique per Cloudflare account.
+
+Check the controller:
+
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "ctic.fullname" . }}

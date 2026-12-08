@@ -1,0 +1,19 @@
+{{- if .Values.ingressClass.create }}
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: {{ .Values.ingressClass.name }}
+  labels:
+    {{- include "ctic.labels" . | nindent 4 }}
+  {{- if or .Values.ingressClass.isDefault .Values.ingressClass.annotations }}
+  annotations:
+    {{- if .Values.ingressClass.isDefault }}
+    ingressclass.kubernetes.io/is-default-class: "true"
+    {{- end }}
+    {{- with .Values.ingressClass.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+spec:
+  controller: {{ include "ctic.controllerName" . }}
+{{- end }}
