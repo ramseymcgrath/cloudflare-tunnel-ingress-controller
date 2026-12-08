@@ -5,9 +5,9 @@ go 1.26.0
 require (
 	github.com/cloudflare/cloudflare-go/v7 v7.16.0
 	go.uber.org/zap v1.27.1
-	k8s.io/api v0.37.0
-	k8s.io/apimachinery v0.37.0
-	k8s.io/client-go v0.37.0
+	k8s.io/api v0.37.3
+	k8s.io/apimachinery v0.37.3
+	k8s.io/client-go v0.37.3
 	k8s.io/utils v0.0.0-20260626114624-be93311217bd
 	sigs.k8s.io/controller-runtime v0.25.3
 )
