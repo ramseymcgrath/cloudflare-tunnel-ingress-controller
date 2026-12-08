@@ -1,0 +1,132 @@
+# -- Number of controller replicas. Only the leader reconciles; extra replicas are hot standbys.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/ramseymcgrath/cloudflare-tunnel-ingress-controller
+  # -- Defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+cloudflare:
+  # -- Cloudflare account ID. Required.
+  accountId: ""
+  # -- Cloudflare API token. The chart stores it in a Secret.
+  # Needs Account > Cloudflare Tunnel: Edit, Zone > DNS: Edit and Zone > Zone: Read.
+  # Leave empty and set existingSecret to manage the Secret yourself.
+  apiToken: ""
+  # -- Name of an existing Secret holding the API token. Takes precedence over apiToken.
+  existingSecret: ""
+  # -- Key in the Secret that holds the API token.
+  apiTokenKey: api-token
+
+# -- Name used in tunnel names and DNS record ownership. Must be unique per Cloudflare account.
+clusterName: kubernetes
+
+# -- How often the controller re-checks each IngressClass against Cloudflare.
+resyncPeriod: 10m
+
+# cloudflared Deployments are created and owned by the controller, one per IngressClass,
+# in the release namespace. These values are passed to the controller as flags.
+cloudflared:
+  image:
+    repository: cloudflare/cloudflared
+    tag: "2026.12.0"
+  replicas: 2
+
+ingressClass:
+  # -- Create an IngressClass handled by this controller.
+  create: true
+  name: cloudflare-tunnel
+  # -- Mark the IngressClass as the cluster default.
+  isDefault: false
+  annotations: {}
+
+# On helm uninstall, delete the IngressClass while the controller is still running, so its
+# finalizer removes the Cloudflare tunnel, DNS records and cloudflared Deployment.
+# Without this, helm removes the controller and the class together and the Cloudflare side leaks.
+cleanupHook:
+  enabled: true
+  image:
+    repository: alpine/kubectl
+    tag: "1.37.3"
+    pullPolicy: IfNotPresent
+  # -- How long to wait for the controller to finish cleanup. Keep it under the
+  # helm uninstall --timeout (default 5m), or raise that timeout too.
+  timeoutSeconds: 240
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+leaderElection:
+  enabled: true
+
+metrics:
+  port: 8080
+  service:
+    # -- Create a Service exposing the metrics port.
+    enabled: false
+    annotations: {}
+  serviceMonitor:
+    # -- Create a Prometheus Operator ServiceMonitor. Requires metrics.service.enabled.
+    enabled: false
+    interval: 30s
+    scrapeTimeout: ""
+    labels: {}
+
+healthProbe:
+  port: 8081
+
+serviceAccount:
+  create: true
+  # -- Defaults to the chart fullname.
+  name: ""
+  annotations: {}
+  automountServiceAccountToken: true
+
+rbac:
+  create: true
+
+# -- Extra command line flags for the controller.
+extraArgs: []
+# -- Extra environment variables for the controller container.
+extraEnv: []
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+priorityClassName: ""
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+podDisruptionBudget:
+  # -- Create a PodDisruptionBudget. Only useful with replicaCount > 1.
+  enabled: false
+  minAvailable: 1

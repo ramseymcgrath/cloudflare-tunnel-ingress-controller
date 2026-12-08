@@ -1,0 +1,28 @@
+replicaCount: 2
+cloudflare:
+  accountId: 0123456789abcdef0123456789abcdef
+  existingSecret: cloudflare-api
+  apiTokenKey: token
+clusterName: prod-east
+ingressClass:
+  isDefault: true
+  annotations:
+    example.com/owner: platform
+metrics:
+  service:
+    enabled: true
+  serviceMonitor:
+    enabled: true
+    labels:
+      release: prometheus
+podDisruptionBudget:
+  enabled: true
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: cloudflare-tunnel-ingress-controller
+extraArgs:
+  - --zap-log-level=debug

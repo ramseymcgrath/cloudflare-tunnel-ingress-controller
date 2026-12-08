@@ -1,0 +1,34 @@
+name: Chart release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      CHART: charts/cloudflare-tunnel-ingress-controller
+    steps:
+      - uses: actions/checkout@v6
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.3
+      - name: Package chart
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          helm package "$CHART" --version "$version" --app-version "$version" -d dist
+      - name: Push to GHCR
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | helm registry login ghcr.io -u "$REGISTRY_USER" --password-stdin
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          helm push dist/*.tgz "oci://ghcr.io/${owner}/charts"
