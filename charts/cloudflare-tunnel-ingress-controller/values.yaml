@@ -42,6 +42,25 @@ ingressClass:
   isDefault: false
   annotations: {}
 
+# On helm uninstall, delete the IngressClass while the controller is still running, so its
+# finalizer removes the Cloudflare tunnel, DNS records and cloudflared Deployment.
+# Without this, helm removes the controller and the class together and the Cloudflare side leaks.
+cleanupHook:
+  enabled: true
+  image:
+    repository: alpine/kubectl
+    tag: "1.37.3"
+    pullPolicy: IfNotPresent
+  # -- How long to wait for the controller to finish cleanup. Keep it under the
+  # helm uninstall --timeout (default 5m), or raise that timeout too.
+  timeoutSeconds: 240
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
 leaderElection:
   enabled: true
 
