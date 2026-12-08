@@ -26,6 +26,9 @@ cloudflare:
 # -- Name used in tunnel names and DNS record ownership. Must be unique per Cloudflare account.
 clusterName: kubernetes
 
+# -- How often the controller re-checks each IngressClass against Cloudflare.
+resyncPeriod: 10m
+
 # cloudflared Deployments are created and owned by the controller, one per IngressClass,
 # in the release namespace. These values are passed to the controller as flags.
 cloudflared:

@@ -45,6 +45,7 @@ Then set `spec.ingressClassName: cloudflare-tunnel` on an Ingress.
 | `cloudflare.existingSecret` | `""` | Existing Secret with the API token. Takes precedence over `apiToken`. |
 | `cloudflare.apiTokenKey` | `api-token` | Key of the token in the Secret. |
 | `clusterName` | `kubernetes` | Used in tunnel names and DNS record ownership. Must be unique per Cloudflare account. |
+| `resyncPeriod` | `10m` | How often the controller re-checks each IngressClass against Cloudflare. |
 | `cloudflared.image.repository` | `cloudflare/cloudflared` | Image the controller uses for cloudflared Deployments. |
 | `cloudflared.image.tag` | `2026.12.0` | cloudflared version. |
 | `cloudflared.replicas` | `2` | Replicas of each cloudflared Deployment. |

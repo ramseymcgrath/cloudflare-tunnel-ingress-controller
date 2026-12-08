@@ -49,6 +49,7 @@ spec:
             - --metrics-bind-address=:{{ .Values.metrics.port }}
             - --health-probe-bind-address=:{{ .Values.healthProbe.port }}
             - --leader-elect={{ .Values.leaderElection.enabled }}
+            - --resync-period={{ .Values.resyncPeriod }}
             {{- with .Values.extraArgs }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
